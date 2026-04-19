@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="description" content="Dramé Shop — Système de gestion des caisses, produits et paiements"/>
+<title>Dramé Shop — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ── Sidebar ─────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-icon">🛒</div>
+    <div class="logo-text">
+      <div class="brand">Dramé Shop</div>
+      <div class="sub">Gestion caisses</div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-section-label">Acteurs Internes</div>
+    <a class="nav-item active" id="nav-dashboard" onclick="showSection('dashboard')">
+      <span class="nav-icon">📊</span><span>Dashboard</span>
+    </a>
+    <a class="nav-item" id="nav-caisses" onclick="showSection('caisses')">
+      <span class="nav-icon">🏪</span><span>Gestion caisses</span>
+    </a>
+    <a class="nav-item" id="nav-clients" onclick="showSection('clients')">
+      <span class="nav-icon">👥</span><span>File d'attente</span>
+    </a>
+    <a class="nav-item" id="nav-stats" onclick="showSection('stats')">
+      <span class="nav-icon">📈</span><span>Statistiques</span>
+    </a>
+
+    <div class="nav-section-label">Acteurs Externes</div>
+    <a class="nav-item" id="nav-produits" onclick="showSection('produits')">
+      <span class="nav-icon">🛍️</span><span>Boutique</span>
+      <span class="nav-cart-badge" id="cartBadge" style="display:none">0</span>
+    </a>
+    <a class="nav-item" id="nav-paiement" onclick="showSection('paiement')">
+      <span class="nav-icon">💳</span><span>Paiement</span>
+    </a>
+    <a class="nav-item" id="nav-contact" onclick="showSection('contact')">
+      <span class="nav-icon">🚚</span><span>Contact / Livraison</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="avatar" id="avatarText">AD</div>
+      <div>
+        <div class="user-name" id="userName">admin</div>
+        <div class="user-role">Administrateur</div>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="logout()" title="Déconnexion">⏻</button>
+  </div>
+</aside>
+
+<!-- ── Main ──────────────────────────────────────────── -->
+<div class="main">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" onclick="toggleSidebar()" title="Menu">☰</button>
+      <div>
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+        <p class="page-sub" id="pageSub">Vue d'ensemble en temps réel</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="server-status" id="serverStatus">
+        <span class="dot"></span>
+        <span id="statusText">Connexion…</span>
+      </div>
+      <div class="clock" id="clock"></div>
+    </div>
+  </header>
+
+  <!-- ══ SECTION: Dashboard ════════════════════════════ -->
+  <section class="section active" id="sec-dashboard">
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:rgba(59,130,246,.12);color:#3b82f6">👥</div>
+        <div class="kpi-body">
+          <div class="kpi-label">Clients en attente</div>
+          <div class="kpi-value" id="kpi-attente">0</div>
+          <div class="kpi-footer">
+            <span class="kpi-trend flat" id="kpi-attente-trend">— stable</span>
+          </div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:rgba(16,185,129,.12);color:#10b981">✅</div>
+        <div class="kpi-body">
+          <div class="kpi-label">Clients servis</div>
+          <div class="kpi-value" id="kpi-servis">0</div>
+          <div class="kpi-footer">
+            <span class="kpi-trend-sub">Cette session</span>
+          </div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:rgba(245,158,11,.12);color:#f59e0b">🏪</div>
+        <div class="kpi-body">
+          <div class="kpi-label">Caisses ouvertes</div>
+          <div class="kpi-value" id="kpi-ouvertes">0</div>
+          <div class="kpi-footer">
+            <span class="kpi-trend-sub">En service</span>
+          </div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:rgba(139,92,246,.12);color:#8b5cf6">⏱</div>
+        <div class="kpi-body">
+          <div class="kpi-label">Attente maximale</div>
+          <div class="kpi-value" id="kpi-attente-max">0<span style="font-size:14px;font-weight:500;color:var(--muted)">s</span></div>
+          <div class="kpi-footer">
+            <span class="kpi-trend-sub">Temps estimé</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="dashboard-grid">
+      <div class="chart-card">
+        <div class="card-header">
+          <span class="card-title">Charge par caisse</span>
+          <span class="card-badge live">● LIVE</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartBar"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="card-header">
+          <span class="card-title">Répartition des clients</span>
+          <span class="card-badge">Donut</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartDoughnut"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mini caisses -->
+    <div class="chart-card" style="margin-bottom:0">
+      <div class="card-header">
+        <span class="card-title">État des caisses</span>
+        <span class="card-badge">Mis à jour toutes les 3s</span>
+      </div>
+      <div id="mini-caisses" class="mini-caisses-grid"></div>
+    </div>
+
+  </section>
+
+  <!-- ══ SECTION: Caisses ══════════════════════════════ -->
+  <section class="section" id="sec-caisses">
+    <div class="actions-grid">
+
+      <div class="action-card">
+        <div class="action-icon-wrap" style="background:rgba(59,130,246,.1)">➕</div>
+        <h3>Ajouter un client</h3>
+        <p class="action-desc">Affecte automatiquement le client à la caisse optimale.</p>
+        <input type="text" id="nomClient" placeholder="Nom du client" class="inp"/>
+        <input type="number" id="nbArticles" placeholder="Nombre d'articles" min="1" class="inp"/>
+        <button class="btn btn-primary" onclick="ajouterClient()">➕ Ajouter le client</button>
+      </div>
+
+      <div class="action-card">
+        <div class="action-icon-wrap" style="background:rgba(16,185,129,.1)">✅</div>
+        <h3>Servir un client</h3>
+        <p class="action-desc">Retire le premier client de la file d'une caisse.</p>
+        <input type="number" id="caisseServir" placeholder="Numéro de caisse" class="inp"/>
+        <button class="btn btn-success" onclick="servirClient()">✅ Servir</button>
+      </div>
+
+      <div class="action-card">
+        <div class="action-icon-wrap" style="background:rgba(6,182,212,.1)">🔓</div>
+        <h3>Ouvrir une caisse</h3>
+        <p class="action-desc">Remet une caisse fermée en service actif.</p>
+        <input type="number" id="caisseOuvrir" placeholder="Numéro de caisse" class="inp"/>
+        <button class="btn btn-info" onclick="ouvrirCaisse()">🔓 Ouvrir</button>
+      </div>
+
+      <div class="action-card">
+        <div class="action-icon-wrap" style="background:rgba(239,68,68,.1)">🔒</div>
+        <h3>Fermer une caisse</h3>
+        <p class="action-desc">Ferme une caisse vide et la retire du service.</p>
+        <input type="number" id="caisseFermer" placeholder="Numéro de caisse" class="inp"/>
+        <button class="btn btn-danger" onclick="fermerCaisse()">🔒 Fermer</button>
+      </div>
+
+    </div>
+
+    <div id="flash" class="flash hidden"></div>
+
+    <div class="divider"></div>
+
+    <div class="chart-card" style="margin-bottom:0">
+      <div class="card-header">
+        <span class="card-title">Toutes les caisses</span>
+        <span class="card-badge live">● LIVE</span>
+      </div>
+      <div id="grille-caisses" class="caisses-grid"></div>
+    </div>
+  </section>
+
+  <!-- ══ SECTION: Clients ══════════════════════════════ -->
+  <section class="section" id="sec-clients">
+    <div class="card-full">
+      <div class="card-header">
+        <span class="card-title">File d'attente globale</span>
+        <span class="card-badge live">● LIVE</span>
+      </div>
+      <div id="files-detail"></div>
+    </div>
+  </section>
+
+  <!-- ══ SECTION: Stats ════════════════════════════════ -->
+  <section class="section" id="sec-stats">
+    <div class="stats-hero">
+      <div class="stats-hero-card">
+        <div class="sh-value" id="sh-servis">0</div>
+        <div class="sh-label">Total clients servis depuis le démarrage du serveur</div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="chart-card">
+        <div class="card-header">
+          <span class="card-title">Historique d'activité</span>
+          <span class="card-badge">20 derniers points</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartLine"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="card-header">
+          <span class="card-title">Résumé de session</span>
+        </div>
+        <div id="stats-resume" class="stats-resume"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SECTION: Produits ══════════════════════════════ -->
+  <section class="section" id="sec-produits">
+
+    <!-- Tabs Consommation / Accessoires -->
+    <div class="produits-tabs">
+      <button class="produit-tab active" id="tab-conso" onclick="setTab('conso')">🛒 Consommation</button>
+      <button class="produit-tab" id="tab-accessoire" onclick="setTab('accessoire')">🛍️ Accessoires</button>
+    </div>
+
+    <!-- Search -->
+    <div class="produits-toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchProduit" class="inp search-inp" placeholder="Rechercher un produit…" oninput="filterProduits()"/>
+      </div>
+      <!-- Filters: Consommation -->
+      <div class="cat-filters" id="catFilters-conso">
+        <button class="cat-btn active" data-cat="tous" onclick="setCat('tous')">Tous</button>
+        <button class="cat-btn" data-cat="fruits" onclick="setCat('fruits')">🍎 Fruits</button>
+        <button class="cat-btn" data-cat="boissons" onclick="setCat('boissons')">🥤 Boissons</button>
+        <button class="cat-btn" data-cat="epicerie" onclick="setCat('epicerie')">🥫 Épicerie</button>
+        <button class="cat-btn" data-cat="boulangerie" onclick="setCat('boulangerie')">🥖 Boulangerie</button>
+        <button class="cat-btn" data-cat="gateaux" onclick="setCat('gateaux')">🎂 Gâteaux & Bonbons</button>
+        <button class="cat-btn" data-cat="hygiene" onclick="setCat('hygiene')">🧴 Hygiène</button>
+        <button class="cat-btn" data-cat="surgeles" onclick="setCat('surgeles')">❄️ Surgelés</button>
+      </div>
+      <!-- Filters: Accessoires -->
+      <div class="cat-filters" id="catFilters-accessoire" style="display:none">
+        <button class="cat-btn active" data-cat="tous" onclick="setCat('tous')">Tous</button>
+        <button class="cat-btn" data-cat="salon" onclick="setCat('salon')">🛋️ Salon</button>
+        <button class="cat-btn" data-cat="chambre" onclick="setCat('chambre')">🛏️ Chambre</button>
+        <button class="cat-btn" data-cat="telephone" onclick="setCat('telephone')">📱 Téléphones</button>
+        <button class="cat-btn" data-cat="informatique" onclick="setCat('informatique')">💻 Informatique</button>
+        <button class="cat-btn" data-cat="cuisine" onclick="setCat('cuisine')">🍳 Cuisine</button>
+        <button class="cat-btn" data-cat="sacs" onclick="setCat('sacs')">👜 Sacs</button>
+        <button class="cat-btn" data-cat="sport" onclick="setCat('sport')">⚽ Sport</button>
+      </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="produits-grid" id="produitsGrid"></div>
+
+    <!-- Cart floating button -->
+    <button class="cart-fab" id="cartFab" onclick="showSection('paiement')" style="display:none">
+      🛒 <span id="cartFabCount">0</span> article(s) — <span id="cartFabTotal">0</span> FCFA
+    </button>
+
+  </section>
+
+  <!-- ══ SECTION: Paiement ════════════════════════════════ -->
+  <section class="section" id="sec-paiement">
+    <div class="paiement-layout">
+
+      <!-- Left: Cart -->
+      <div class="panier-col">
+        <div class="chart-card" style="margin-bottom:0;height:100%">
+          <div class="card-header">
+            <span class="card-title">🛒 Panier</span>
+            <button class="btn btn-danger" style="padding:6px 14px;font-size:12px" onclick="viderPanier()">🗑 Vider</button>
+          </div>
+          <div id="panierItems">
+            <div class="empty-state"><span class="empty-icon">🛒</span><p>Votre panier est vide</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Summary + Payment -->
+      <div class="recap-col">
+
+        <!-- Order summary -->
+        <div class="chart-card">
+          <div class="card-header"><span class="card-title">📋 Récapitulatif</span></div>
+          <div class="recap-rows">
+            <div class="recap-row"><span>Sous-total</span><span id="recapSousTotal">0 FCFA</span></div>
+            <div class="recap-row"><span>TVA (18%)</span><span id="recapTVA">0 FCFA</span></div>
+            <div class="recap-row recap-total"><span>Total TTC</span><span id="recapTotal">0 FCFA</span></div>
+          </div>
+          <div class="recap-articles"><span id="recapNbArticles">0 article(s)</span></div>
+        </div>
+
+        <!-- Payment methods -->
+        <div class="chart-card">
+          <div class="card-header"><span class="card-title">💳 Mode de paiement</span></div>
+          <div class="pay-methods">
+            <label class="pay-method active" id="pm-especes">
+              <input type="radio" name="payMethod" value="especes" checked onchange="selectPayMethod('especes')"/>
+              <span class="pay-icon">💵</span>
+              <div>
+                <div class="pay-name">Espèces</div>
+                <div class="pay-sub">Paiement en liquide</div>
+              </div>
+            </label>
+            <label class="pay-method" id="pm-carte">
+              <input type="radio" name="payMethod" value="carte" onchange="selectPayMethod('carte')"/>
+              <span class="pay-icon">💳</span>
+              <div>
+                <div class="pay-name">Carte bancaire</div>
+                <div class="pay-sub">Visa, Mastercard</div>
+              </div>
+            </label>
+            <label class="pay-method" id="pm-mobile">
+              <input type="radio" name="payMethod" value="mobile" onchange="selectPayMethod('mobile')"/>
+              <span class="pay-icon">📱</span>
+              <div>
+                <div class="pay-name">Mobile Money</div>
+                <div class="pay-sub">Orange Money, Wave</div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Espèces: monnaie rendue -->
+          <div class="monnaie-wrap" id="monnaieWrap">
+            <label class="field-label" style="font-size:11px">Montant reçu (FCFA)</label>
+            <input type="number" id="montantRecu" class="inp" placeholder="Ex : 5000" oninput="calcMonnaie()"/>
+            <div class="monnaie-result" id="monnaieResult"></div>
+          </div>
+
+        </div>
+
+        <!-- Validate -->
+        <button class="btn btn-primary btn-payer" id="btnPayer" onclick="validerPaiement()">
+          💳 Valider le paiement
+        </button>
+        <div id="payFlash" class="flash hidden" style="margin-top:10px"></div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SECTION: Contact / Livraison ════════════════════════════════ -->
+  <section class="section" id="sec-contact">
+    <div class="chart-card">
+      <div class="card-header"><span class="card-title">Contact & Livraison</span></div>
+      <div style="padding:10px 0;">
+        <p style="color:var(--muted); margin-bottom: 20px;">Remplissez vos informations pour la livraison ou contactez le support.</p>
+        <div style="display:grid;gap:16px;grid-template-columns:1fr 1fr;">
+          <input type="text" class="inp" placeholder="Nom et Prénom"/>
+          <input type="text" class="inp" placeholder="Numéro de téléphone"/>
+          <input type="text" class="inp" placeholder="Adresse complète de livraison" style="grid-column: 1 / -1;"/>
+          <textarea class="inp" placeholder="Instructions particulières..." rows="4" style="grid-column: 1 / -1; resize:none;"></textarea>
+        </div>
+        <button class="btn btn-primary" style="margin-top:20px; width:100%;" onclick="flash('Demande de livraison envoyée avec succès', 'success')">Valider la livraison</button>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /.main -->
+
+<script src="app.js"></script>
+</body>
+</html>

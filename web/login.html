@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="description" content="Dramé Shop — Connexion au système de gestion des caisses"/>
+<title>Dramé Shop — Connexion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#060b18;
+  --surface:#0d1424;
+  --card:#111827;
+  --border:#1a2840;
+  --border-hover:#2a3f60;
+  --accent:#3b82f6;
+  --accent2:#06b6d4;
+  --gold:#f59e0b;
+  --green:#10b981;
+  --purple:#8b5cf6;
+  --text:#f1f5f9;
+  --text-dim:#cbd5e1;
+  --muted:#4a6080;
+  --danger:#ef4444;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:var(--border-hover);border-radius:10px;}
+
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  position:relative;
+}
+
+/* ── Background mesh grid ── */
+.bg-grid{
+  position:fixed;inset:0;z-index:0;
+  background-image:
+    linear-gradient(rgba(59,130,246,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(59,130,246,.03) 1px,transparent 1px);
+  background-size:44px 44px;
+  pointer-events:none;
+}
+
+/* ── Ambient orbs ── */
+.orb{
+  position:fixed;border-radius:50%;filter:blur(90px);
+  pointer-events:none;z-index:0;
+}
+.orb1{
+  width:550px;height:550px;
+  background:radial-gradient(circle,rgba(59,130,246,.1) 0%,transparent 65%);
+  top:-180px;right:-140px;
+  animation:orbDrift 10s ease-in-out infinite alternate;
+}
+.orb2{
+  width:400px;height:400px;
+  background:radial-gradient(circle,rgba(6,182,212,.07) 0%,transparent 65%);
+  bottom:-120px;left:-100px;
+  animation:orbDrift 14s ease-in-out infinite alternate-reverse;
+}
+.orb3{
+  width:300px;height:300px;
+  background:radial-gradient(circle,rgba(139,92,246,.06) 0%,transparent 65%);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  animation:orbDrift 18s ease-in-out infinite alternate;
+}
+@keyframes orbDrift{
+  from{transform:translate(0,0);}
+  to{transform:translate(30px,20px);}
+}
+
+/* ── Floating particles ── */
+.particles{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.particle{
+  position:absolute;border-radius:50%;
+  background:rgba(59,130,246,.15);
+  animation:particleFloat linear infinite;
+}
+@keyframes particleFloat{
+  0%{transform:translateY(100vh) scale(0);opacity:0;}
+  10%{opacity:1;}
+  90%{opacity:.3;}
+  100%{transform:translateY(-20px) scale(1);opacity:0;}
+}
+
+/* ── Card ── */
+.card{
+  position:relative;z-index:10;
+  background:rgba(17,24,39,.85);
+  backdrop-filter:blur(24px) saturate(1.5);
+  -webkit-backdrop-filter:blur(24px) saturate(1.5);
+  border:1px solid var(--border);
+  border-radius:28px;
+  padding:48px 44px;
+  width:100%;max-width:440px;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.03),
+    0 40px 80px rgba(0,0,0,.6),
+    0 0 60px rgba(59,130,246,.04);
+  animation:cardSlideIn .7s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes cardSlideIn{
+  from{opacity:0;transform:translateY(32px) scale(.97);}
+  to{opacity:1;transform:translateY(0) scale(1);}
+}
+
+/* Top shine line */
+.card::before{
+  content:'';position:absolute;top:0;left:10%;right:10%;
+  height:1px;background:linear-gradient(90deg,transparent,rgba(59,130,246,.4),rgba(6,182,212,.4),transparent);
+  border-radius:0 0 4px 4px;
+}
+
+/* ── Logo ── */
+.logo{display:flex;align-items:center;gap:14px;margin-bottom:40px;}
+.logo-icon{
+  width:54px;height:54px;border-radius:16px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;flex-shrink:0;
+  box-shadow:0 6px 24px rgba(59,130,246,.4);
+  position:relative;
+}
+.logo-icon::after{
+  content:'';position:absolute;inset:0;border-radius:16px;
+  background:linear-gradient(135deg,rgba(255,255,255,.2),transparent);
+}
+.logo-brand{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.5px;}
+.logo-sub{font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-top:2px;}
+
+/* ── Heading ── */
+.login-title{
+  font-family:'Syne',sans-serif;font-size:28px;font-weight:800;
+  letter-spacing:-.6px;margin-bottom:8px;
+  background:linear-gradient(135deg,var(--text),var(--text-dim));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.login-tagline{font-size:14px;color:var(--muted);margin-bottom:36px;line-height:1.5;}
+
+/* ── Form ── */
+.field{margin-bottom:18px;}
+.field-label{
+  display:block;font-size:11px;font-weight:600;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;
+}
+.input-wrap{position:relative;}
+.input-icon{
+  position:absolute;left:15px;top:50%;transform:translateY(-50%);
+  font-size:16px;opacity:.45;pointer-events:none;
+  transition:opacity .2s;
+}
+.input-wrap:focus-within .input-icon{opacity:.9;}
+
+input[type=text],input[type=password]{
+  width:100%;
+  background:rgba(255,255,255,.03);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:14px 14px 14px 46px;
+  color:var(--text);font-size:14px;
+  font-family:'DM Sans',sans-serif;outline:none;
+  transition:all .25s;
+}
+input[type=text]:hover,input[type=password]:hover{border-color:var(--border-hover);}
+input[type=text]:focus,input[type=password]:focus{
+  border-color:var(--accent);
+  background:rgba(59,130,246,.05);
+  box-shadow:0 0 0 3px rgba(59,130,246,.12);
+}
+input::placeholder{color:var(--muted);}
+
+/* Password toggle */
+.pwd-toggle{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;
+  font-size:16px;color:var(--muted);padding:4px;
+  transition:color .2s;
+}
+.pwd-toggle:hover{color:var(--text-dim);}
+
+/* ── Hint box ── */
+.hint{
+  font-size:12px;color:var(--muted);
+  margin-top:20px;text-align:center;
+  padding:12px 16px;
+  background:rgba(59,130,246,.04);
+  border-radius:12px;
+  border:1px solid rgba(59,130,246,.1);
+  line-height:1.6;
+}
+.hint span{color:var(--accent);font-weight:600;font-family:'Syne',sans-serif;}
+
+/* ── Login button ── */
+.btn-login{
+  width:100%;margin-top:26px;
+  background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%);
+  border:none;border-radius:14px;
+  padding:16px;
+  color:white;font-size:15px;font-weight:700;
+  font-family:'Syne',sans-serif;letter-spacing:.3px;
+  cursor:pointer;
+  transition:all .25s;
+  position:relative;overflow:hidden;
+  box-shadow:0 6px 24px rgba(59,130,246,.35);
+}
+.btn-login::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);
+  opacity:0;transition:opacity .25s;
+}
+.btn-login:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 32px rgba(59,130,246,.5);
+}
+.btn-login:hover::before{opacity:1;}
+.btn-login:active{transform:scale(.98);}
+
+/* Button loading state */
+.btn-login.loading{pointer-events:none;opacity:.75;}
+.btn-login.loading::after{
+  content:'';
+  display:inline-block;width:14px;height:14px;
+  border:2px solid rgba(255,255,255,.4);
+  border-top-color:white;
+  border-radius:50%;
+  margin-left:8px;vertical-align:middle;
+  animation:spin .6s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── Error message ── */
+.error{
+  display:none;margin-top:14px;
+  background:rgba(239,68,68,.08);
+  border:1px solid rgba(239,68,68,.2);
+  border-radius:12px;padding:12px 16px;
+  font-size:13px;color:#fca5a5;text-align:center;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.error{display:none;}
+.error.show{
+  display:flex;
+  animation:shake .35s ease;
+}
+@keyframes shake{
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-8px);}
+  40%{transform:translateX(8px);}
+  60%{transform:translateX(-5px);}
+  80%{transform:translateX(5px);}
+}
+
+/* ── Users grid (demo) ── */
+.users-demo{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  margin-top:20px;
+}
+.user-chip{
+  background:rgba(255,255,255,.02);
+  border:1px solid var(--border);border-radius:10px;
+  padding:8px;text-align:center;cursor:pointer;
+  transition:all .2s;font-size:11px;
+}
+.user-chip:hover{border-color:var(--border-hover);background:rgba(255,255,255,.05);}
+.user-chip strong{display:block;color:var(--text-dim);font-family:'Syne',sans-serif;font-size:12px;}
+.user-chip span{color:var(--muted);}
+
+/* ── Footer ── */
+.login-footer{
+  text-align:center;margin-top:28px;
+  font-size:11px;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.login-footer span{
+  display:inline-block;width:4px;height:4px;border-radius:50%;
+  background:var(--border-hover);
+}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+<div class="particles" id="particles"></div>
+
+<div class="card">
+  <!-- Logo -->
+  <div class="logo">
+    <div class="logo-icon">🛒</div>
+    <div>
+      <div class="logo-brand">Dramé Shop</div>
+      <div class="logo-sub">Système de caisse</div>
+    </div>
+  </div>
+
+  <!-- Heading -->
+  <h1 class="login-title">Bon retour 👋</h1>
+  <p class="login-tagline">Connectez-vous pour accéder au tableau de bord<br>de gestion des caisses.</p>
+
+  <!-- Form -->
+  <div class="field">
+    <label class="field-label" for="username">Identifiant</label>
+    <div class="input-wrap">
+      <span class="input-icon">👤</span>
+      <input type="text" id="username" placeholder="ex : admin" autocomplete="username"/>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="field-label" for="password">Mot de passe</label>
+    <div class="input-wrap">
+      <span class="input-icon">🔑</span>
+      <input type="password" id="password" placeholder="••••••••" autocomplete="current-password"/>
+      <button class="pwd-toggle" onclick="togglePwd()" id="pwdToggle" type="button" title="Afficher/masquer">👁</button>
+    </div>
+  </div>
+
+  <!-- Demo accounts -->
+  <div class="hint">
+    Comptes de démonstration disponibles ci-dessous
+  </div>
+  <div class="users-demo">
+    <div class="user-chip" onclick="fillUser('admin','1234')">
+      <strong>admin</strong>
+      <span>1234</span>
+    </div>
+    <div class="user-chip" onclick="fillUser('caissier','0000')">
+      <strong>caissier</strong>
+      <span>0000</span>
+    </div>
+    <div class="user-chip" onclick="fillUser('manager','9999')">
+      <strong>manager</strong>
+      <span>9999</span>
+    </div>
+  </div>
+
+  <button class="btn-login" id="btnLogin" onclick="login()">
+    Se connecter →
+  </button>
+  <div class="error" id="error">
+    <span>❌</span><span>Identifiants incorrects. Réessayez.</span>
+  </div>
+
+  <div class="login-footer">
+    <span>SuperMarché v2.0</span>
+    <span></span>
+    <span style="background:none;color:var(--muted)">Système de gestion des caisses</span>
+  </div>
+</div>
+
+<script>
+const USERS = { admin:'1234', caissier:'0000', manager:'9999' };
+
+// ── Particles ──────────────────────────────────────────────
+(function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 4 + 2;
+    p.style.cssText = `
+      width:${size}px;height:${size}px;
+      left:${Math.random()*100}%;
+      animation-duration:${Math.random()*15+8}s;
+      animation-delay:${Math.random()*8}s;
+      opacity:${Math.random()*.4+.05};
+    `;
+    container.appendChild(p);
+  }
+})();
+
+// ── Keyboard ───────────────────────────────────────────────
+document.addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+
+// ── Quick fill demo accounts ───────────────────────────────
+function fillUser(u, p) {
+  const userEl = document.getElementById('username');
+  const pwdEl  = document.getElementById('password');
+  userEl.value = '';
+  pwdEl.value  = '';
+
+  // Animate typing effect
+  let i = 0;
+  const typeUser = setInterval(() => {
+    userEl.value += u[i++];
+    if (i >= u.length) {
+      clearInterval(typeUser);
+      let j = 0;
+      const typePwd = setInterval(() => {
+        pwdEl.value += p[j++];
+        if (j >= p.length) clearInterval(typePwd);
+      }, 60);
+    }
+  }, 60);
+}
+
+// ── Toggle password visibility ─────────────────────────────
+function togglePwd() {
+  const inp = document.getElementById('password');
+  const btn = document.getElementById('pwdToggle');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    btn.textContent = '🙈';
+  } else {
+    inp.type = 'password';
+    btn.textContent = '👁';
+  }
+}
+
+// ── Login ──────────────────────────────────────────────────
+function login() {
+  const u   = document.getElementById('username').value.trim();
+  const p   = document.getElementById('password').value;
+  const btn = document.getElementById('btnLogin');
+  const err = document.getElementById('error');
+
+  if (!u || !p) {
+    showError('Veuillez remplir tous les champs.');
+    return;
+  }
+
+  // Loading state
+  btn.classList.add('loading');
+  btn.textContent = 'Connexion en cours';
+  err.classList.remove('show');
+
+  setTimeout(() => {
+    if (USERS[u] && USERS[u] === p) {
+      sessionStorage.setItem('smUser', u);
+      btn.textContent = '✅ Connecté !';
+      btn.style.background = 'linear-gradient(135deg,#10b981,#059669)';
+      // Slide the card out
+      document.querySelector('.card').style.transition = 'all .5s cubic-bezier(.16,1,.3,1)';
+      document.querySelector('.card').style.transform  = 'translateY(-20px) scale(.97)';
+      document.querySelector('.card').style.opacity    = '0';
+      setTimeout(() => { window.location.href = 'index.html'; }, 500);
+    } else {
+      btn.classList.remove('loading');
+      btn.textContent = 'Se connecter →';
+      showError('Identifiants incorrects. Réessayez.');
+    }
+  }, 600);
+}
+
+function showError(msg) {
+  const err = document.getElementById('error');
+  err.querySelector('span:last-child').textContent = msg;
+  err.classList.remove('show');
+  void err.offsetWidth; // force reflow for re-animation
+  err.classList.add('show');
+}
+</script>
+</body>
+</html>
